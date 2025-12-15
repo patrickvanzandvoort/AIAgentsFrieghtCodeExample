@@ -35,6 +35,7 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>U:\SharedLib\Framework\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="PresentationFramework" />
     <Reference Include="Promentum.AI">
       <HintPath>..\..\..\..\..\..\IncludedLibraries\Promentum.AI.dll</HintPath>
     </Reference>
@@ -56,8 +57,10 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\..\..\..\IncludedLibraries\UnicontaIntegration.dll</HintPath>
     </Reference>
+    <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="RequisitionMatch.cs" />
     <Compile Include="InfoLogProxy.cs" />
     <Compile Include="ItemDimension.cs" />
     <Compile Include="FreightCodeMatch.cs" />

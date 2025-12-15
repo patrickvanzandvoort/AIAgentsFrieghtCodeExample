@@ -17,14 +17,15 @@ namespace AluLock.FreightCode
     {
         private static bool ShouldDetectCode(RequestForOrdersStepParms headerLines)
         {
-            //if(headerLines.Header.OrderTotal < 500)
-            {
+            if (headerLines == null || headerLines.Lines == null)
+                return false;
 
-            }
+            var totalOrderAmount = headerLines.Lines
+                .Where(l => l != null)
+                .Sum(l => l.Total);
 
-            return true;
+            return totalOrderAmount < 5000;
         }
-
 
         public static async Task CheckSearch(CrudAPI api, ProcessStepExecutingParms executingParms)
         {
@@ -55,7 +56,8 @@ namespace AluLock.FreightCode
                                             {
                                                 Item = item.Item,
                                                 Quantity = orderLine.Qty,
-                                                Dimensions = itemDimension
+                                                Dimensions = itemDimension,
+                                                Weight = orderLine.Weight,
                                             });
                                         }
                                     }
@@ -106,9 +108,22 @@ namespace AluLock.FreightCode
                                 }
                             }
                         }
+
+                        var reqPrompt = AIPrompts.RequisitionPromptFormat();
+                        var reqMatch = await processParms.GPTService.GetResponse<RequisitionMatch>(reqPrompt, processParms);
+                        if (reqMatch != null
+                        && !string.IsNullOrEmpty(reqMatch.Requisition))
+                        {
+                            headerLines.Header.Requisition = reqMatch.Requisition;
+                        }
+                        else
+                        {
+                            InfoLogProxy.Warning("Could not get a requisition number from AI");
+                        }
                     }
                 }
             }
         }
     }
 }
+

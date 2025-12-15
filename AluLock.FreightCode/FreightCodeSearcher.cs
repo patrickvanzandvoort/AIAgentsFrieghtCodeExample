@@ -8,6 +8,7 @@ using Uniconta.API.Plugin;
 using Uniconta.API.System;
 using Uniconta.Common;
 using UnicontaIntegration;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace AluLock.FreightCode
 {
@@ -15,20 +16,22 @@ namespace AluLock.FreightCode
     {
         public override void Init(object page, CrudAPI api, UnicontaBaseEntity master)
         {
-            Task.Run(async () =>
+            Task.Delay(2000)
+            .ContinueWith(t =>
             {
-                await Task.Delay(2000);
-            }).ContinueWith(t =>
-            {
-                ServiceHost.Get("AI").Subscribe("OnMessageProcessStepExecuting",
-                (Func<CrudAPI, object, Task>)(async (crudApi, e) =>
-                {
-                    if (e is ProcessStepExecutingParms executingParms)
-                        await AIStepsHelper.CheckSearch(crudApi, executingParms);
-                }));
-            }, TaskScheduler.FromCurrentSynchronizationContext());
+                System.Windows.Application.Current.Dispatcher.BeginInvoke(
+                    new Action(() =>
+                    {
+                        ServiceHost.Get("AI").Subscribe("OnMessageProcessStepExecuting",
+                        (Func<CrudAPI, object, Task>)(async (crudApi, e) =>
+                        {
+                            if (e is ProcessStepExecutingParms executingParms)
+                                await AIStepsHelper.CheckSearch(crudApi, executingParms);
+                        }));
+                    }));
 
-            base.Init(page, api, master);
+                base.Init(page, api, master);
+            });
         }
 
     }
